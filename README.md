@@ -107,30 +107,34 @@ for real time forecasting purposes.
   - img/
     
     - error/
+      
+      - [storm ID]
     
-      - **average_of_vmax_pressure_and_track_error.png:** Average of all errors of
-      global models plotted by forecast hour
-      
-      - **max_wind_bias.png:** Max wind bias (+/-) of global models plotted by forecast hour
-      
-      - **max_wind_error.png:** Absolute value of max wind error of global models plotted
-      by forecast hour
-      
-      - **pressure_bias.png:** Pressure bias (+/-) of global models plotted by forecast hour
-      
-      - **pressure_error.png:** Absolute value of pressure error of global models plotted
-      by forecast hour
-      
-      - **track_error.png:** Track error of global models plotted by forecast hour
+        - **average_of_vmax_pressure_and_track_error.png:** Average of all errors of
+        global models plotted by forecast hour
+        
+        - **max_wind_bias.png:** Max wind bias (+/-) of global models plotted by forecast hour
+        
+        - **max_wind_error.png:** Absolute value of max wind error of global models plotted
+        by forecast hour
+        
+        - **pressure_bias.png:** Pressure bias (+/-) of global models plotted by forecast hour
+        
+        - **pressure_error.png:** Absolute value of pressure error of global models plotted
+        by forecast hour
+        
+        - **track_error.png:** Track error of global models plotted by forecast hour
     
     - maps/
+      
+      - [storm ID]
     
-      - **plot_coupled.png:** Coupled models and observed track plotted at 08-29-2021 00:00 UTC
-      
-      - **plot_ensemble.png:** Ensemble models and observed track plotted at 08-29-2021 00:00 UTC
-      
-      - **plot_global.png:** Global models and observed track plotted at 08-29-2021 00:00 UTC
-      
-      - **plot_hurricane.png:** Hurricane models and observed track plotted at 08-29-2021 00:00 UTC
-      
-      - **plot_RI.png:** Rapid Intesity models and observed track plotted at 08-29-2021 00:00 UTC
+        - **plot_coupled.png:** Coupled models and observed track plotted at 08-29-2021 00:00 UTC
+        
+        - **plot_ensemble.png:** Ensemble models and observed track plotted at 08-29-2021 00:00 UTC
+        
+        - **plot_global.png:** Global models and observed track plotted at 08-29-2021 00:00 UTC
+        
+        - **plot_hurricane.png:** Hurricane models and observed track plotted at 08-29-2021 00:00 UTC
+        
+        - **plot_RI.png:** Rapid Intesity models and observed track plotted at 08-29-2021 00:00 UTC 
