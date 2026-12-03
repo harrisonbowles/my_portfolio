@@ -19,19 +19,19 @@ library(tidyverse)
 library(EVR628tools)
 library(sf)
 
-storm_id <- "al092021" #Hard-coded for now; meant to be queried by the user
+storm_id <- "AL142024" #Hard-coded for now; meant to be queried by the user
 
 ## Load data -------------------------------------------------------------------
 # Function to read in data given storm ID
 read_obs <- function(id) {
-  obs <- read_rds(paste0("data/processed/storm_obs/",str_to_lower(id),".rds"))
+  obs <- read_rds(paste0("data/processed/",storm_id,"/storm_obs/",str_to_lower(id),".rds"))
   return(obs)
 }
 
 obs <- read_obs(storm_id)
 
 read_mod <- function(id) {
-  model <- read_rds(paste0("data/processed/storm_model/",id,".rds"))
+  model <- read_rds(paste0("data/processed/",storm_id,"/storm_model/",id,".rds"))
   return(model)
 }
 
@@ -70,7 +70,7 @@ model_bt <- left_join(obs, model_join, by = join_by(valid_time),
 # The goal is to assess how short range predictability correlates to mid-long
 # range predictability
 by_fhour <- model_bt |> 
-  group_by(family, category, model, f_hour, datetime, valid_time, member) |> 
+  group_by(family, category, model, f_hour, member) |> 
   summarize(n_cases   = n(),
             track_err = mean(track_err_nmi, na.rm = TRUE),
             vmax_mae  = mean(vmax_err, na.rm = TRUE),
@@ -81,11 +81,15 @@ by_fhour <- model_bt |>
             .groups = "drop")
 
 # EXPORT #######################################################################
+#Create folder for each storm
+out_dir <- file.path(paste0("data/output/",storm_id))
+dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
+
 write_rds(model_bt,
-          "data/output/model_bt.rds")
+          paste0("data/output/",storm_id,"/model_bt.rds"))
 
 write_rds(by_fhour,
-          "data/output/by_fhour.rds")
+          paste0("data/output/",storm_id,"/by_fhour.rds"))
 
 write_rds(obs,
-          "data/output/obs.rds")
+          paste0("data/output/",storm_id,"/obs.rds"))

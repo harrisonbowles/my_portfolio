@@ -17,7 +17,7 @@
 library(tidyverse)
 library(janitor)
 
-storm_id <- "al092021" #Hard-coded for now; meant to be queried by the user
+storm_id <- "AL142024" #Hard-coded for now; meant to be queried by the user
 
 ## Load data -------------------------------------------------------------------
 url <- "https://www.nhc.noaa.gov/data/hurdat/hurdat2-1851-2025-092326.txt"
@@ -64,8 +64,12 @@ track <- lines |>
 save_storm <- function(id) {
   this_storm <- track |> 
     filter(storm_id == str_to_upper(id))
- write_rds(this_storm,
-           paste0("data/processed/storm_obs/",str_to_lower(id),".rds"))
+ 
+  #Create directory specifically for this storm
+ out_dir <- file.path(paste0("data/processed/",storm_id,"/storm_obs"))
+ dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
+ 
+ write_rds(this_storm, paste0("data/processed/",storm_id,"/storm_obs/",str_to_lower(id),".rds"))
 }
 
 save_storm(storm_id)

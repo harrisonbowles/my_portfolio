@@ -24,22 +24,29 @@ library(ggnewscale)
 library(ggspatial)
 
 #Select a run time
-t = as.POSIXct("2021-08-29 00:00:00", tz = "UTC")
+t = as.POSIXct("2024-10-09 12:00:00", tz = "UTC")
 
 #Designate landfall time
 landfall <- as.POSIXct("2021-08-29 16:55:00", tz = "UTC")
 
+storm_id <- "AL142024" #Hard-coded for now; meant to be queried by the user
+
+storm_year <- substr(storm_id, 5, 9)
+
 ## Load data -------------------------------------------------------------------
-model_bt <- read_rds("data/output/model_bt.rds")
+model_bt <- read_rds(paste0("data/output/",storm_id,"/model_bt.rds"))
 
-obs_data <- read_rds("data/output/obs.rds")
+obs_data <- read_rds(paste0("data/output/",storm_id,"/obs.rds"))
 
-by_fhour <- read_rds("data/output/by_fhour.rds")
+by_fhour <- read_rds(paste0("data/output/",storm_id,"/by_fhour.rds"))
 
 # PROCESSING ###################################################################
 #Get the current location of the storm at t
 current_loc <- obs_data |> 
   filter(valid_time == t)
+
+# What storm is this?
+stormname <- str_to_title(unique(obs_data$name))
 
 # Filter into groups by category, family, etc
 ensembles_all <- model_bt |> 
@@ -53,7 +60,7 @@ ensembles <- ensembles_all |>
   filter(datetime == t)
 
 ens_mean_all <- model_bt |> 
-  filter(category == "ensemble") |> 
+  filter(category == "ensemble_mean") |> 
   filter(member == FALSE) |> 
   select(-c(lat, lon)) |> 
   st_drop_geometry() |> 
@@ -145,51 +152,15 @@ by_fhour_globals <- by_fhour |>
   filter(category == "global")
 
 by_fhour_hur <- by_fhour |> 
-  filter(category == "hurricanes")
+  filter(category == "hurricane")
 
 by_fhour_ens_mean <- by_fhour |> 
-  filter(category == "ensemble",
+  filter(category == "ensemble_mean",
          member == FALSE)
 
-track_err_summary <- by_fhour_globals |> 
-  group_by(family, f_hour) |> 
-  summarize(mean_err = mean(track_err, na.rm = TRUE),
-            n = n(),
-            .groups = "drop") |> 
-  filter(n >= 5) 
-
-vmax_err_summary <- by_fhour_globals |> 
-  group_by(family, f_hour) |> 
-  summarize(mean_err = mean(vmax_mae, na.rm = TRUE),
-            n = n(),
-            .groups = "drop") |> 
-  filter(n >= 5) 
-
-vmax_bias_summary <- by_fhour_globals |> 
-  group_by(family, f_hour) |> 
-  summarize(mean_bias = mean(vmax_mbe, na.rm = TRUE), n = n(), .groups = "drop") |> 
-  filter(n >= 5)
-
-pres_err_summary <- by_fhour_globals |> 
-  group_by(family, f_hour) |> 
-  summarize(mean_err = mean(pres_mae, na.rm = TRUE),
-            n = n(),
-            .groups = "drop") |> 
-  filter(n >= 5) 
-
-pres_bias_summary <- by_fhour_globals |> 
-  group_by(family, f_hour) |> 
-  summarize(mean_bias = mean(pres_mbe, na.rm = TRUE),
-            n = n(),
-            .groups = "drop") |> 
-  filter(n >= 5) 
-
-tot_err_summary <- by_fhour_globals |> 
-  group_by(family, f_hour) |> 
-  summarize(mean_err = mean(mean_err_score, na.rm = TRUE),
-            n = n(),
-            .groups = "drop") |> 
-  filter(n >= 5) 
+by_fhour_statistical <- by_fhour |> 
+  filter(category == "statistical",
+         member == FALSE)
 
 # VISUALIZE ####################################################################
 # Create functions for the different visualizations we will create
@@ -217,7 +188,7 @@ theme_storm <- function() {
 }
 
 map_fun <- function(this_data) {
-  this_plot <- ggplot(USA)+                #Create basemap
+  this_plot <- ggplot(USA) +                #Create basemap
     geom_sf(fill = "gray50") +
     geom_sf(data = MEX,
             fill = "gray50") +
@@ -225,7 +196,7 @@ map_fun <- function(this_data) {
     geom_sf(data = CARIB,
             fill = "gray50") +
     
-    # Create paths for global models
+    # Create paths for models
     geom_path(data = this_data,
               aes(x = model_lon, y = model_lat,
                   group = interaction(model, datetime),
@@ -236,14 +207,14 @@ map_fun <- function(this_data) {
                           na.value = "grey70") +
     
     # Create an outline for the observed track
-    geom_path(data = obs,
+    geom_path(data = obs_data,
               aes(x = lon, y = lat),
               color = "black", linewidth = 3,
               lineend = "round") +
     new_scale_color() +
     
     # Create path for observed track on top of outline
-    geom_path(data = obs, 
+    geom_path(data = obs_data, 
               aes(x = lon,
                   y = lat,
                   color = vmax_kt),
@@ -267,7 +238,7 @@ map_fun <- function(this_data) {
     
     # Labels
     labs(x = "Longitude", y = "Latitude",
-         title = paste0("HURDAT Best Track and ",str_to_title(as.character(this_data$category[1]))," Models\nHURRICANE IDA"),
+         title = paste0("HURDAT Best Track and ",str_to_title(as.character(this_data$category[1]))," Models\nHurricane ",stormname),
          subtitle = format(t, "%Y-%m-%d %H:%M UTC"),
          caption = "Data Sources: https://ftp.nhc.noaa.gov/atcf/btk/\nhttps://ftp.nhc.noaa.gov/atcf/archive/2022/") +
     # Add a north arrow from ggspatial
@@ -279,7 +250,7 @@ map_fun <- function(this_data) {
   this_plot
   
   ggsave(plot = this_plot,
-         paste0("results/img/maps/plot_",as.character(this_data$category),".png"),
+         paste0("results/",storm_id,"/img/maps/plot_",as.character(this_data$category),".png"),
          width = 7,
          height = 10)
 }
@@ -291,9 +262,18 @@ map_fun(ensembles)
 map_fun(hurricanes)
 map_fun(coupled)
 map_fun(ria)
+map_fun(ens_mean)
+map_fun(statistical)
 
-err_fun <- function(y_var, ylab, label, y1, y2,
-                    plot_data = by_fhour_globals, min_n = 5) {
+err_fun <- function(plot_data, group, y_var, ylab, label, y1, y2, min_n = 5) {
+  
+  # Skip groups with no rows, or where this metric is entirely missing
+  if (nrow(plot_data) == 0 || all(is.na(plot_data[[y_var]]))) {
+    message("Skipping ", group, " / ", label, ": no data")
+    return(invisible(NULL))
+  }
+  
+  group_label <- str_to_title(str_replace_all(group, "_", " "))
   
   data_summary <- plot_data |> 
     group_by(family, f_hour) |> 
@@ -310,14 +290,19 @@ err_fun <- function(y_var, ylab, label, y1, y2,
     scale_x_continuous(breaks = seq(0, 168, 24)) +
     facet_wrap(~ family) +
     labs(x = "Forecast Hour", y = ylab, color = "Model Family",
-         title = paste0("Model ", label, " for Hurricane IDA by Forecast Hour")) +
+         title = paste0(label, " by Forecast Hour"),
+         subtitle = paste0(group_label, " - Hurricane ", str_to_title(stormname))) +
     theme(panel.grid.major = element_line(color = "grey70", linewidth = 0.4),
           panel.grid.minor = element_line(color = "grey85", linewidth = 0.2,
                                           linetype = "dotted"))
   
-  ggsave(filename = paste0("results/img/error/", str_to_snake(label), ".png"),
+  out_dir <- file.path(paste0("results/",stormid,"/img/error"), group)
+  dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
+  
+  ggsave(filename = file.path(out_dir, paste0(str_to_snake(label), ".png")),
          plot = this_plot, width = 10, height = 10, dpi = 300, bg = "white")
-  this_plot
+  
+  invisible(this_plot)
 }
 
 specs <- tibble(
@@ -327,12 +312,19 @@ specs <- tibble(
   label = c("Track Error", "Max Wind Error", "Max Wind Bias",
             "Pressure Error", "Pressure Bias", "Average of Vmax, Pressure, and Track Error"),
   y1    = c(0, 0, -50, 0, -50, 0),
-  y2    = c(1200, 100, 50, 50, 50, 400)
+  y2    = c(1200, 100, 50, 50, 50, 400),
 )
 
-pwalk(specs, err_fun)
+groups <- list(
+  globals     = by_fhour_globals,
+  hurricanes  = by_fhour_hur,
+  ens_mean    = by_fhour_ens_mean,
+  statistical = by_fhour_statistical
+)
 
+runs <- specs |> 
+  cross_join(tibble(group = names(groups))) |> 
+  mutate(plot_data = groups[group])
 
-# EXPORT #######################################################################
+pwalk(runs, possibly(err_fun, otherwise = NULL, quiet = FALSE))
 
-## The final step --------------------------------------------------------------

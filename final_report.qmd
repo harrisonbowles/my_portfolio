@@ -1,0 +1,107 @@
+---
+title: "Tropical Cyclone Model Error Database"
+subtitle: "A framework for large-scale statistical analysis"
+author: "Harrison Woodson Bowles"
+institute: "Rosenstiel School of Marine, Atmospheric, and Earth Science, University of Miami"
+format:
+  pdf:
+    documentclass: article
+    geometry:
+      - margin=1in
+    fig-pos: "H"
+---
+
+
+```{r, echo=FALSE, results='hide', message=FALSE}
+
+#| echo: false
+
+library(tidyverse)
+
+by_fhour <- read_rds("data/output/AL142024/by_fhour.rds")
+
+F12_HAFSA <- by_fhour |> 
+  filter(model == "HFSA") |> 
+  filter(f_hour == 12)
+  
+F108_HAFSA <- by_fhour |> 
+  filter(model == "HFSA") |> 
+  filter(f_hour == 108)
+  
+F12_HAFSB <- by_fhour |> 
+  filter(model == "HFSB") |> 
+  filter(f_hour == 12)
+
+F108_HAFSB <- by_fhour |> 
+  filter(model == "HFSB") |> 
+  filter(f_hour == 108)
+
+```
+
+## Introduction
+
+  Tropical cyclone forecasting is one of the most important functions the National Weather Service offers those living along the Gulf Coast and east coast of Florida. Verifying the accuracy of the models that predict the behavior of these features is a crucial component of improving our predictive capabilities. While official verification is performed at the end of each season, I was interested in developing a tool that can compare how accurately models were representing a storm in real time.
+
+## Objectives
+
+The objective of this project is to create a framework to perform the following tasks:
+
+1. Download model and observed tropical cyclone data from the NWS server.
+2. Compute error calculations on the variables I am interested in studying. In this case: max wind speed, minimum central pressure, and track.
+3. Categorize the models by things like family (GFS, ECMWF, etc) and category (global, hurricane, etc).
+4. Summarize our error values by forecast hour, so we can look for trends in short-range vs long-range predictability.
+5. Create plots of the various error values by their different categories.
+6. Create maps of the model tracks with the observed track for comparison.
+
+I should be able to hard code a storm ID at the top of each script, run it as is, and create all of the datasets and plots I want by running them in order.
+
+## Data Sources
+
+  The raw data used in this project consists of three sources. The first is NOAA NHC's HURDAT2 database, an archived dataset of all historical storm tracks, max wind speed, and minimum central pressure, among other variables. The data can be accessed here: <https://www.nhc.noaa.gov/data/#hurdat>.
+
+  The second is NOAA NHC's Automated Tropical Cyclone Forecasting (ATCF) database. This holds an archived dataset of all historical tropical cyclone forecasts, including storm tracks, max wind speed, minimum central pressure, and other variables. The data can be accessed here: <https://ftp.nhc.noaa.gov/atcf/archive/>.
+
+  The final raw dataset used is the model ref sheet. This is a organizational dataset used to join with the model dataset to assign each model (and thus each data point) some labels for categorization. This dataset was created by and is actively maintained by me.
+
+## Data Processing
+
+### hurdat_processing.R
+
+  This script is responsible for downloading and preparing the HURDAT2 dataset for analysis. The dataset is comma delimited, but the rows of data are regularly interrupted by the headers for new storms. The first step of processing is to identify when these headers occur and remove them. The next step is to widen the data using the commas separating data values to create individual columns for each one. I then pass each column through its requisite assignments, saving each value as a character, numeric, or datetime as needed. Finally, I create a directory specific to this storm and save the cleaned and tidied dataset in it.
+
+### model_processing.R
+
+  This script is responsible for downloading and preparing the ATCF dataset for analysis. The dataset comes as a zip file, so I have to use a method capable of handling zip files. It also comes with no columns, so I assign the column names as I read the dataset in. I then do the same process of assigning values to the correct data type. I modify the latitude and longitude values from directionally dependent, 25.2 W for example, to a purely numeric value, like -25.2. I also have to create valid_time, a variable which indicates what time a model's values are valid for. I fill all max wind and minimum pressure values that are 0 with NA so that they do not affect my calculations later. Finally, I again create a unique folder to store data for this storm and save my dataset to it.
+
+### data_analysis.R
+
+  This script is responsible for performing all the necessary joins and calculations to derive all the different error values for each model. Specifically, it reads in the processed observed and model data that I create in the previous processing scripts. It also reads in the model_ref.csv. I also define a function to calculate the distance between two points, rather than simply finding the difference between latitude/longitude values as this is inconsistent at different latitudes. I start by joining my model dataset with the model reference sheet. This important step is responsible for assigning all of the model data points their appropriate labels. I then join this dataset with the observed data by valid_time. This allows me to then compute the error between the actual position or intensity of the storm and the model's prediction of its position or intensity at the time the model was forecasting. I calculate track error using my distance function, max wind and minimum pressure bias, and max wind and minimum pressure error, or the absolute value of the bias. Finally, I summarize this entire dataset by forecast hour. The goal is to be able to analyze how error evolves throughout the forecast period. Again, I create a directory specific to this storm for the output to be saved into. I save the observed dataset, the final joined dataset, and the dataset summarized by forecast hour.
+
+## Main Findings
+
+  The outcome of my script is a refined framework that retrieves official datasets from NHC servers, cleans and tidies them, and automatically creates map and error plots of a storm of my choosing given the storm's ID. For the examples in this section, I will be using data and plots generated for Hurricane Milton in 2024. I was able to generate these in a matter of minutes by changing the "storm_id" variable at the top of each script and running them in order. I can do this for any storm on the record simply by using its ID. I can now call and compare relevant statistics for a larger scale analysis of predictability. For example, I can see that for track error, the HAFS-A model had an average error of `r sprintf("%.2f", F12_HAFSA$track_err)` at forecast hour 12, and `r sprintf("%.2f", F108_HAFSA$track_err)` at forecast hour 108. Similarly, HAFS-B had an average error of `r sprintf("%.2f", F12_HAFSB$track_err)` at 12 hours, and `r sprintf("%.2f", F108_HAFSB$track_err)` at 108 hours. Example error plots can be seen in Figure 1. A small note: on the SHIPS track error plot, there is a fairly unrealistic overall average error (the thick solid line) until forecast hour 120. This is because all latitude and longitude values for one of the SHIPS models, SHF5, are 0, and thus the track error is over 5000 nautical miles.
+    
+  I can also create maps of every model category overlaid with the observed track. Given a hard-coded datetime, it will create a map centered on the storm track with the observed track, colored by max wind speed. It then plots all of the models that fit the category specified. In the script, it generates this for every category available. The models tracks are colored by what family they belong to, and plotted from the selected timestamp. An example map can be seen in Figure 2. Overall, all of the objectives listed previously have been accomplished, and I can now use this framework to proceed with large scale analysis of these datasets. 
+
+::: {#fig-error layout="[[1,1],[1]]" layout-valign="top" fig-pos="H"}
+
+![Max wind bias (kt)](results/al142024/img/error/hurricanes/max_wind_bias.png){#fig-wind}
+
+![Minimum pressure bias (hPa)](results/al142024/img/error/hurricanes/pressure_bias.png){#fig-pres}
+
+![Track error (nmi)](results/al142024/img/error/hurricanes/track_error.png){#fig-track height="50%"}
+
+Model error at each forecast hour relative to observed, Hurricane Milton (hurricane models).
+:::
+
+::: {#fig-plot fig-pos="H"}
+![](results/al142024/img/maps/plot_hurricane.png) {#fig-plot height="95%"}
+
+Plot of best track and hurricane model tracks, Hurricane Milton, 10/09/2024 12Z
+:::
+
+
+
+## References
+
+Landsea, C. W. and J. L. Franklin, 2013: Atlantic Hurricane Database Uncertainty and Presentation of a New Database Format. Mon. Wea. Rev., 141, 3576-3592.

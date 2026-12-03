@@ -130,10 +130,10 @@ AP27, GFS Ensemble +27 member,GFS,ensemble,T,F
 AP28, GFS Ensemble +28 member,GFS,ensemble,T,F
 AP29, GFS Ensemble +29 member,GFS,ensemble,T,F
 AP30, GFS Ensemble +30 member,GFS,ensemble,T,F
-AEMN, GFS Ensemble Mean,GFS,ensemble,F,F
-AEMI, GFS Ensemble Mean (Interpolated 06 hours),GFS,ensemble,F,F
-AEM2, GFS Ensemble Mean (Interpolated 12 hours),GFS,ensemble,F,F
-AMMN, GFS New Ensemble Mean,GFS,ensemble,T,F
+AEMN, GFS Ensemble Mean,GFS,ensemble_mean,F,F
+AEMI, GFS Ensemble Mean (Interpolated 06 hours),GFS,ensemble_mean,F,F
+AEM2, GFS Ensemble Mean (Interpolated 12 hours),GFS,ensemble_mean,F,F
+AMMN, GFS New Ensemble Mean,GFS,ensemble_mean,T,F
 PRFV, Experimental NCEP FV3 Global Model (2018),FV3,global,F,F
 PRVI, Experimental NCEP FV3 Global Model (Interpolated 06 h,FV3,global,F,F
 PRV2, Experimental NCEP FV3 Global Model (Interpolated 12 h,FV3,global,F,F
@@ -161,9 +161,9 @@ NGX2, NAVGEM/NOGAPS [GFS tracker] (Interpolated 12 hours),NAV/NO,global,F,F
 CMC , Canadian model,Canadian,global,F,F
 CMCI, Canadian model (Interpolated 06 hours),Canadian,global,F,F
 CMC2, Canadian Model (Interpolated 12 hours),Canadian,global,F,F
-CEMN, Canadian model Ensemble Mean,Canadian,ensemble,F,F
-CEMI, Canadian model Ensemble Mean (Interpolated 06 hours),Canadian,ensemble,F,F
-CEM2, Canadian model Ensemble Mean (Interpolated 12 hours),Canadian,ensemble,F,F
+CEMN, Canadian model Ensemble Mean,Canadian,ensemble_mean,F,F
+CEMI, Canadian model Ensemble Mean (Interpolated 06 hours),Canadian,ensemble_mean,F,F
+CEM2, Canadian model Ensemble Mean (Interpolated 12 hours),Canadian,ensemble_mean,F,F
 CC00, Canadian model Ensemble control,Canadian,ensemble,T,F
 CP01, Canadian model Ensemble +01 member,Canadian,ensemble,T,F
 CP02, Canadian model Ensemble +02 member,Canadian,ensemble,T,F
@@ -196,11 +196,11 @@ EMHI, ECMWF model [HCCA tracker] (Interpolated 06 hrs),ECMWF,global,F,F
 EMH2, ECMWF model [HCCA tracker] (Interpolated 12 hrs),ECMWF,global,F,F
 EHHI, ECMWF model [HCCA tracker] (Interpolated 06 hrs) - va,ECMWF,global,F,F
 EHH2, ECMWF model [HCCA tracker] (Interpolated 12 hrs) - va,ECMWF,global,F,F
-EEMN, ECMWF model Ensemble Mean [NCEP tracker],ECMWF,ensemble,F,F
-EMNI, ECMWF model Ensemble Mean [NCEP tracker] (Interpolate,ECMWF,ensemble,F,F
-EMN2, ECMWF model Ensemble Mean [NCEP tracker] (Interpolate,ECMWF,ensemble,F,F
-EMN3, ECMWF model Ensemble Mean [NCEP tracker] (Interpolate,ECMWF,ensemble,F,F
-EMN4, ECMWF model Ensemble Mean [NCEP tracker] (Interpolate,ECMWF,ensemble,F,F
+EEMN, ECMWF model Ensemble Mean [NCEP tracker],ECMWF,ensemble_mean,F,F
+EMNI, ECMWF model Ensemble Mean [NCEP tracker] (Interpolate,ECMWF,ensemble_mean,F,F
+EMN2, ECMWF model Ensemble Mean [NCEP tracker] (Interpolate,ECMWF,ensemble_mean,F,F
+EMN3, ECMWF model Ensemble Mean [NCEP tracker] (Interpolate,ECMWF,ensemble_mean,F,F
+EMN4, ECMWF model Ensemble Mean [NCEP tracker] (Interpolate,ECMWF,ensemble_mean,F,F
 EC00, ECMWF model Ensemble control member [NCEP tracker],ECMWF,ensemble,T,F
 EN01, ECMWF model Ensemble +01 member [NCEP tracker],ECMWF,ensemble,T,F
 EN02, ECMWF model Ensemble +02 member [NCEP tracker],ECMWF,ensemble,T,F
@@ -388,9 +388,9 @@ H3G2, NCEP/AOML HWRF 3km (Interpolated 12 hours),HWRF,hurricane,F,F
 SPC3, CSU-CIRA SPICE statistical intensity consensus,consensus,consensus,F,F
 TV15, HFIP track consensus of >=2: AVNI/EGRI/HWFI/EMXI/GPMI,consensus,consensus,F,F
 IV15, HFIP intensity consensus of >=2: DSHP/LGEM/HWFI/GPMI/,consensus,consensus,F,F
-GPMN, GFDL Ensemble Mean,GFDL,ensemble,F,T
-GPMI, GFDL Ensemble Mean (Interpolated 06 hours),GFDL,ensemble,F,T
-GPM2, GFDL Ensemble Mean (Interpolated 12 hours),GFDL,ensemble,F,T
+GPMN, GFDL Ensemble Mean,GFDL,ensemble_mean,F,T
+GPMI, GFDL Ensemble Mean (Interpolated 06 hours),GFDL,ensemble_mean,F,T
+GPM2, GFDL Ensemble Mean (Interpolated 12 hours),GFDL,ensemble_mean,F,T
 GP00, GFDL Ensemble +00 Control,GFDL,ensemble,T,T
 G00I, GFDL Ensemble +00 Control (Interpolated 06 hours),GFDL,ensemble,T,T
 G002, GFDL Ensemble +00 Control (Interpolated 12 hours),GFDL,ensemble,T,T
@@ -445,9 +445,9 @@ G162, GFDL Ensemble +16 member (Interpolated 12 hours),GFDL,ensemble,T,T
 GP17, GFDL Ensemble +17 member,GFDL,ensemble,T,T
 G17I, GFDL Ensemble +17 member (Interpolated 06 hours),GFDL,ensemble,T,T
 G172, GFDL Ensemble +17 member (Interpolated 12 hours),GFDL,ensemble,T,T
-HWMN, HWRF Ensemble Mean,HWRF,ensemble,F,F
-HWMI, HWRF Ensemble Mean (Interpolated 06 hours),HWRF,ensemble,F,F
-HWM2, HWRF Ensemble Mean (Interpolated 12 hours),HWRF,ensemble,F,F
+HWMN, HWRF Ensemble Mean,HWRF,ensemble_mean,F,F
+HWMI, HWRF Ensemble Mean (Interpolated 06 hours),HWRF,ensemble_mean,F,F
+HWM2, HWRF Ensemble Mean (Interpolated 12 hours),HWRF,ensemble_mean,F,F
 IVRI, Consensus of 5: DHSP/LGEM/HHFI/CHTI+RI40 or RI35 or R,consensus,consensus,F,F
 KBMD," Beta and Advection model,  deep (NHC-NCO PARA)",BAM,,,T
 KBMM," Beta and Advection model,  medium (NHC-NCO PARA)",BAM,,,T

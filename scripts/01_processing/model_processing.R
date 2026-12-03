@@ -17,14 +17,18 @@
 library(tidyverse)
 library(janitor)
 
+storm_id <- "AL142024" #Hard-coded for now; meant to be queried by the user
+
+storm_year <- substr(storm_id, 5, 9)
+
 ## Load data -------------------------------------------------------------------
 atcf_cols <- c("basin", "storm_num", "yearmonthdayhour", "", "model", "f_hour",
                "model_lat", "model_lon", "model_vmax", "model_min_pressure",
                "storm_type", rep("", 35))              # 46 columns total
 
-fetch_model <- function(year, id) {
+fetch_model <- function(id) {
   url <- str_to_lower(paste0("https://ftp.nhc.noaa.gov/atcf/archive/",
-                             year, "/a", id, ".dat.gz"))
+                             storm_year, "/a", id, ".dat.gz"))
   tmp <- tempfile(fileext = ".dat.gz")
   on.exit(unlink(tmp))
   
@@ -64,6 +68,10 @@ fetch_model <- function(year, id) {
     mutate(across(c(model_vmax, model_min_pressure), ~ na_if(.x, 0))) |> 
     distinct(model, datetime, f_hour, .keep_all = TRUE)
   
-  write_rds(model,
-            paste0("data/processed/storm_model/",str_to_lower(id),".rds"))
+  out_dir <- file.path(paste0("data/processed/",storm_id,"/storm_model"))
+  dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
+  
+  write_rds(model, paste0("data/processed/",storm_id,"/storm_model/",str_to_lower(id),".rds"))
 }
+
+fetch_model(storm_id)
