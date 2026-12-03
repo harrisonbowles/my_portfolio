@@ -20,6 +20,8 @@ Long term, I aim to develop a product that can perform these calculations on sto
 in real time to identify if a certain model is handling storm development better
 for real time forecasting purposes.
 
+[Read the final report](final_report.pdf)
+
 ## Data Sources
 
 ### `data/raw/model_ref.csv`
